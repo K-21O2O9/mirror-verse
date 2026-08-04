@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e14" />
+<title>MIRROR — World 2: Inversion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ TITLE SCREEN ============ -->
+  <section id="screen-title" class="screen active">
+    <div class="bg-seam"></div>
+    <div class="title-wrap">
+      <h1 class="logo">
+        <span class="logo-half logo-left">MIR</span><span class="logo-slash">-</span><span class="logo-half logo-right">ROR</span>
+      </h1>
+      <p class="tagline">One mind. Two asymmetric realities.</p>
+      
+      <button id="btn-play" class="btn btn-primary">
+        <span>PLAY</span>
+      </button>
+
+      <!-- Restructured Menu Actions -->
+      <div class="menu-actions">
+        <button id="btn-profile" class="btn btn-primary">PROFILE</button>
+        <button id="btn-leaderboard" class="btn btn-primary">LEADERBOARD</button>
+        
+        <div class="music-dropdown-container">
+          <button id="btn-music-toggle" class="btn btn-primary">🎵 MUSIC OPTIONS</button>
+          <div id="music-options" class="music-options">
+            <button id="btn-music-1" class="btn btn-ghost music-btn">Track 1: Dizzy Spells</button>
+            <button id="btn-music-2" class="btn btn-ghost music-btn">Track 2: Floating Also</button>
+            <button id="btn-music-off" class="btn btn-ghost music-btn active-music">Music: Off</button>
+          </div>
+        </div>
+
+        <button id="btn-tutorial" class="btn btn-ghost">TUTORIAL</button>
+      </div>
+
+      <p class="hint">Made By K210209♤ Studios</p>
+    </div>
+    <div class="corner-mark tl">02</div>
+    <div class="corner-mark br">M</div>
+  </section>
+
+  <!-- ============ LEVEL SELECT ============ -->
+  <section id="screen-levels" class="screen">
+    <header class="panel-header">
+      <button id="btn-back-to-title" class="btn-icon" aria-label="Back">‹</button>
+      <div class="panel-title">
+        <span class="eyebrow">WORLD 02</span>
+        <h2>Inversion</h2>
+      </div>
+    </header>
+    <div id="level-grid" class="level-grid"></div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Seam divider overlay -->
+    <div class="seam-overlay"><div class="seam-line"></div></div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <button id="btn-pause" class="btn-icon hud-btn" aria-label="Pause">❚❚</button>
+      <div class="hud-center">
+        <span id="hud-level-name" class="hud-level-name">2–1 · Fractured</span>
+      </div>
+      <div class="hud-stats">
+        <span class="hud-stat"><span class="hud-stat-icon">⏱</span><span id="hud-time">0.0</span></span>
+        <span class="hud-stat"><span class="hud-stat-icon">✕</span><span id="hud-deaths">0</span></span>
+      </div>
+    </div>
+
+    <div id="death-flash" class="death-flash"></div>
+
+    <!-- Touch Controls -->
+    <div class="controls" id="controls">
+      <div class="dpad">
+        <button id="btn-left" class="ctrl-btn ctrl-move" data-action="left" aria-label="Move left">◀</button>
+        <button id="btn-right" class="ctrl-btn ctrl-move" data-action="right" aria-label="Move right">▶</button>
+      </div>
+      <button id="btn-jump" class="ctrl-btn ctrl-jump" data-action="jump" aria-label="Jump">⬆</button>
+    </div>
+
+    <!-- Pause overlay -->
+    <div id="overlay-pause" class="overlay">
+      <div class="overlay-card">
+        <h3>PAUSED</h3>
+        <button id="btn-resume" class="btn btn-primary">RESUME</button>
+        <button id="btn-restart" class="btn btn-ghost">RESTART LEVEL</button>
+        <button id="btn-quit" class="btn btn-ghost">EXIT TO LEVELS</button>
+      </div>
+    </div>
+
+    <!-- Level Complete overlay -->
+    <div id="overlay-complete" class="overlay">
+      <div class="overlay-card">
+        <span class="eyebrow">LEVEL COMPLETE</span>
+        <h3 id="complete-level-name">2–1</h3>
+        <div class="stars" id="stars-display">
+          <span class="star" data-i="0">★</span>
+          <span class="star" data-i="1">★</span>
+          <span class="star" data-i="2">★</span>
+        </div>
+        <div class="complete-stats">
+          <div><span class="label">TIME</span><span id="complete-time">0.0s</span></div>
+          <div><span class="label">DEATHS</span><span id="complete-deaths">0</span></div>
+        </div>
+        <button id="btn-next" class="btn btn-primary">NEXT LEVEL</button>
+        <button id="btn-retry" class="btn btn-ghost">RETRY</button>
+        <button id="btn-back-levels" class="btn btn-ghost">LEVELS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Overlays (Moved out of game screen) -->
+  <div id="overlay-tutorial" class="overlay">
+    <div class="overlay-card tutorial-card">
+      <h3>HOW TO PLAY</h3>
+      <p>One mind. Two asymmetric realities. In <strong>MIRROR</strong>, you control two characters simultaneously with a single set of inputs. The bottom screen obeys the laws of standard reality, while the top screen is a vertically inverted, parallel dimension. <br><br>To survive, you must cognitively split your focus, navigating both halves of your consciousness through desynchronized platforms, deadly spikes, and spatial puzzles. A safe jump in one world might be a fatal plunge in the other. Master the asymmetry, find the harmony within the chaos, and guide both halves to the exit door.</p>
+      <button id="btn-close-tutorial" class="btn btn-primary">UNDERSTOOD</button>
+    </div>
+  </div>
+
+  <div id="overlay-profile" class="overlay">
+    <div class="overlay-card">
+      <span class="eyebrow">IDENTITY</span>
+      <h3>PLAYER PROFILE</h3>
+      <p style="color:var(--text-lo); margin-bottom: 15px; font-size: 0.9rem;">Enter your username for the leaderboard.</p>
+      <input type="text" id="username-input" class="custom-input" placeholder="Enter Username..." maxlength="15" />
+      <button id="btn-save-profile" class="btn btn-primary" style="margin-top: 20px;">SAVE</button>
+      <button id="btn-close-profile" class="btn btn-ghost">CANCEL</button>
+    </div>
+  </div>
+
+  <div id="overlay-leaderboard" class="overlay">
+    <div class="overlay-card leaderboard-card">
+      <span class="eyebrow">GLOBAL SCORES</span>
+      <h3>LEADERBOARD</h3>
+      <div id="leaderboard-list" class="leaderboard-list">
+        <!-- Populated dynamically via JS -->
+      </div>
+      <button id="btn-close-leaderboard" class="btn btn-primary" style="margin-top: 20px;">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Audio Resources -->
+  <audio id="bgm-1" src="Eric Skiff - A Night Of Dizzy Spells.mp3" loop></audio>
+  <audio id="bgm-2" src="William Rosati - Floating Also.mp3" loop></audio>
+
+  <script src="game.js"></script>
+</body>
+</html>
