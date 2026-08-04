@@ -299,6 +299,7 @@ body::after {
   margin-top: 20px;
   text-align: left;
   padding-right: 8px;
+  touch-action: pan-y; /* Added touch support for vertical scrolling */
 }
 
 /* Custom Scrollbar for Leaderboard */
@@ -363,6 +364,7 @@ body::after {
   gap: 14px;
   overflow-y: auto;
   padding-bottom: 20px;
+  touch-action: pan-y; /* Added touch support for vertical scrolling */
 }
 .level-card{
   position: relative;
