@@ -578,3 +578,24 @@ body::after {
   .ctrl-btn{ width: 46px; height: 46px; font-size: 1rem; }
   .ctrl-jump{ width: 55px; height: 55px; font-size: 1.1rem; }
 }
+
+/* Weekly Section Extensions */
+.weekly-section {
+  grid-column: 1 / -1;
+  margin-top: 14px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--line-hi);
+}
+.weekly-header { margin-bottom: 14px; }
+.weekly-header .eyebrow {
+  display: block; font-size: 0.68rem; letter-spacing: 0.22em; color: var(--amber);
+  font-family: 'Orbitron', sans-serif; margin-bottom: 4px;
+}
+.weekly-header h3 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text-hi); }
+.weekly-card {
+  border-color: rgba(255,207,92,0.4) !important;
+  background: linear-gradient(135deg, rgba(255,207,92,0.08), transparent) !important;
+}
+.weekly-card::before { background: var(--amber); }
+.weekly-card.locked { opacity: 0.6; }
+
