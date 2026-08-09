@@ -158,6 +158,34 @@
         ],
         exit: door(1300, 350),
       }
+    },
+    {
+      id: '2-6', name: 'The Gauntlet', targetTime: 14,
+      worldW: 1600, worldH: 400,
+      p1: {
+        spawn: { x: 40, y: 320 }, platforms: [[0, 350, 1600, 50]],
+        spikes: [spike(300, 350, 60), spike(700, 350, 60), spike(1100, 350, 60)], exit: door(1500, 350),
+      },
+      p2: {
+        spawn: { x: 40, y: 320 }, platforms: [[0, 350, 1600, 50]],
+        spikes: [spike(500, 350, 60), spike(900, 350, 60), spike(1300, 350, 60)], exit: door(1500, 350),
+      }
+    },
+    // LEVEL OF THE WEEK - 3 Stars Possible, insanely difficult 7s threshold.
+    {
+      id: 'LOTW', name: 'Shattered Symmetry', targetTime: 7.0, isWeekly: true,
+      worldW: 1900, worldH: 400,
+      p1: {
+        spawn: { x: 40, y: 320 },
+        platforms: [[0, 350, 1900, 50], [880, 250, 200, 100]], // Elevated sprint path mid-run
+        spikes: [spike(220, 350, 40), spike(620, 350, 80), spike(1220, 350, 100), spike(1420, 350, 60)],
+        exit: door(1800, 350),
+      },
+      p2: {
+        spawn: { x: 40, y: 320 }, platforms: [[0, 350, 1900, 50]],
+        spikes: [spike(420, 350, 60), spike(620, 350, 80), spike(1000, 350, 40), spike(1220, 350, 100), spike(1600, 350, 80)],
+        exit: door(1800, 350),
+      }
     }
   ];
 
@@ -225,7 +253,14 @@
 
   function isUnlocked(index) {
     if (index === 0) return true;
-    return !!progress[LEVELS[index - 1].id];
+    if (LEVELS[index].isWeekly) return true; // Weekly levels always open
+    
+    // Find the previous normal level 
+    let prevNormalIndex = index - 1;
+    while(prevNormalIndex >= 0 && LEVELS[prevNormalIndex].isWeekly) { prevNormalIndex--; }
+    
+    if (prevNormalIndex < 0) return true;
+    return !!progress[LEVELS[prevNormalIndex].id];
   }
 
   // ---------------------------------------------------------
@@ -746,25 +781,58 @@
   // ---------------------------------------------------------
   function renderLevelGrid() {
     levelGrid.innerHTML = '';
-    LEVELS.forEach((lvl, i) => {
-      const unlocked = isUnlocked(i);
+    
+    // Standard Levels Section
+    const normalLevels = LEVELS.filter(l => !l.isWeekly);
+    normalLevels.forEach((lvl) => {
+      const globalIndex = LEVELS.indexOf(lvl);
+      const unlocked = isUnlocked(globalIndex);
       const rec = progress[lvl.id];
       const card = document.createElement('div');
       card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
-      const starsHtml = [0, 1, 2].map((si) =>
-        `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`
-      ).join('');
+      const starsHtml = [0, 1, 2].map((si) => `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`).join('');
       card.innerHTML = `
         <span class="num">${lvl.id}</span>
         <span class="name">${lvl.name}</span>
         <span class="card-stars">${starsHtml}</span>
         ${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : ''}
       `;
-      if (unlocked) {
-        card.addEventListener('click', () => startLevel(i));
-      }
+      if (unlocked) card.addEventListener('click', () => startLevel(globalIndex));
       levelGrid.appendChild(card);
     });
+
+    // Weekly Levels Section
+    const weeklyLevels = LEVELS.filter(l => l.isWeekly);
+    if(weeklyLevels.length > 0) {
+      const weeklyWrapper = document.createElement('div');
+      weeklyWrapper.className = 'weekly-section';
+      weeklyWrapper.innerHTML = `
+        <div class="weekly-header">
+          <span class="eyebrow">CHALLENGE</span>
+          <h3>LEVEL OF THE WEEK</h3>
+        </div>
+      `;
+      levelGrid.appendChild(weeklyWrapper);
+      
+      weeklyLevels.forEach((lvl) => {
+        const globalIndex = LEVELS.indexOf(lvl);
+        const unlocked = isUnlocked(globalIndex);
+        const rec = progress[lvl.id];
+        const card = document.createElement('div');
+        card.className = `level-card weekly-card ${unlocked ? 'unlocked' : 'locked'}`;
+        
+        const starsHtml = [0, 1, 2].map((si) => `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`).join('');
+        
+        card.innerHTML = `
+          <span class="num">LOTW</span>
+          <span class="name">${lvl.name}</span>
+          <span class="card-stars">${starsHtml}</span>
+          ${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : ''}
+        `;
+        if (unlocked) card.addEventListener('click', () => startLevel(globalIndex));
+        levelGrid.appendChild(card);
+      });
+    }
   }
 
   // ---------------------------------------------------------
