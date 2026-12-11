@@ -202,6 +202,32 @@
       p1: { spawn: { x: 40, y: 320 }, platforms: [[0,350,260,50],[330,290,160,110],[560,230,160,170],[790,290,160,110],[1020,350,430,50]], spikes: [spike(265,350,60),spike(495,350,60),spike(725,350,60),spike(955,350,60)], exit: door(1370,350) },
       p2: { spawn: { x: 40, y: 320 }, platforms: [[0,350,190,50],[190,280,150,120],[340,350,260,50],[600,280,150,120],[750,350,250,50],[1000,280,150,120],[1150,350,300,50]], spikes: [spike(420,350,55),spike(830,350,55),spike(1210,350,55)], exit: door(1370,350) }
     },
+    // NEW CHAPTER — five handcrafted stages with forgiving jump windows.
+    {
+      id:'2-7', name:'Prism Run', targetTime:22, worldW:1500, worldH:400,
+      p1:{spawn:{x:40,y:320},platforms:[[0,350,1500,50]],spikes:[spike(250,350,54),spike(520,350,64),spike(860,350,54),spike(1160,350,64)],exit:door(1400,350)},
+      p2:{spawn:{x:40,y:320},platforms:[[0,350,1500,50]],spikes:[spike(380,350,64),spike(690,350,54),spike(1010,350,64),spike(1280,350,54)],exit:door(1400,350)}
+    },
+    {
+      id:'2-8', name:'Floating Letters', targetTime:27, worldW:1450, worldH:400,
+      p1:{spawn:{x:40,y:320},platforms:[[0,350,280,50],[360,290,170,20],[610,230,170,20],[860,290,170,20],[1110,350,340,50]],spikes:[],exit:door(1350,350)},
+      p2:{spawn:{x:40,y:320},platforms:[[0,350,420,50],[500,290,170,20],[750,230,170,20],[1000,290,170,20],[1230,350,220,50]],spikes:[],exit:door(1350,350)}
+    },
+    {
+      id:'2-9', name:'Safe Cracks', targetTime:25, worldW:1550, worldH:400,
+      p1:{spawn:{x:40,y:320},platforms:[[0,350,1550,50],[430,250,170,20],[980,250,170,20]],spikes:[spike(260,350,62),spike(700,350,72),spike(1240,350,62)],exit:door(1450,350)},
+      p2:{spawn:{x:40,y:320},platforms:[[0,350,1550,50],[250,250,170,20],[790,250,170,20],[1250,250,120,20]],spikes:[spike(470,350,62),spike(920,350,72)],exit:door(1450,350)}
+    },
+    {
+      id:'2-10', name:'Broken Bridges', targetTime:30, worldW:1650, worldH:400,
+      p1:{spawn:{x:40,y:320},platforms:[[0,350,330,50],[420,350,300,50],[810,350,300,50],[1200,350,450,50]],spikes:[],exit:door(1550,350)},
+      p2:{spawn:{x:40,y:320},platforms:[[0,350,500,50],[590,350,300,50],[980,350,300,50],[1370,350,280,50]],spikes:[],exit:door(1550,350)}
+    },
+    {
+      id:'2-11', name:'The Convergence', targetTime:34, worldW:1800, worldH:400,
+      p1:{spawn:{x:40,y:320},platforms:[[0,350,1800,50],[480,270,150,20],[930,270,150,20],[1370,270,150,20]],spikes:[spike(260,350,54),spike(720,350,64),spike(1180,350,54),spike(1580,350,54)],exit:door(1700,350)},
+      p2:{spawn:{x:40,y:320},platforms:[[0,350,1800,50],[300,270,150,20],[760,270,150,20],[1210,270,150,20]],spikes:[spike(500,350,54),spike(960,350,64),spike(1410,350,54)],exit:door(1700,350)}
+    },
     // LEVEL OF THE WEEK - 3 Stars Possible, insanely difficult 7s threshold.
     {
       id: 'LOTW', name: 'Shattered Symmetry', targetTime: 7.0, isWeekly: true,
