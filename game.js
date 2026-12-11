@@ -202,49 +202,27 @@
       p1: { spawn: { x: 40, y: 320 }, platforms: [[0,350,260,50],[330,290,160,110],[560,230,160,170],[790,290,160,110],[1020,350,430,50]], spikes: [spike(265,350,60),spike(495,350,60),spike(725,350,60),spike(955,350,60)], exit: door(1370,350) },
       p2: { spawn: { x: 40, y: 320 }, platforms: [[0,350,190,50],[190,280,150,120],[340,350,260,50],[600,280,150,120],[750,350,250,50],[1000,280,150,120],[1150,350,300,50]], spikes: [spike(420,350,55),spike(830,350,55),spike(1210,350,55)], exit: door(1370,350) }
     },
-    // NEW CHAPTER — five handcrafted stages with forgiving jump windows.
-    {
-      id:'2-7', name:'Prism Run', targetTime:22, worldW:1500, worldH:400,
-      p1:{spawn:{x:40,y:320},platforms:[[0,350,1500,50]],spikes:[spike(250,350,54),spike(520,350,64),spike(860,350,54),spike(1160,350,64)],exit:door(1400,350)},
-      p2:{spawn:{x:40,y:320},platforms:[[0,350,1500,50]],spikes:[spike(380,350,64),spike(690,350,54),spike(1010,350,64),spike(1280,350,54)],exit:door(1400,350)}
-    },
-    {
-      id:'2-8', name:'Floating Letters', targetTime:27, worldW:1450, worldH:400,
-      p1:{spawn:{x:40,y:320},platforms:[[0,350,280,50],[360,290,170,20],[610,230,170,20],[860,290,170,20],[1110,350,340,50]],spikes:[],exit:door(1350,350)},
-      p2:{spawn:{x:40,y:320},platforms:[[0,350,420,50],[500,290,170,20],[750,230,170,20],[1000,290,170,20],[1230,350,220,50]],spikes:[],exit:door(1350,350)}
-    },
-    {
-      id:'2-9', name:'Safe Cracks', targetTime:25, worldW:1550, worldH:400,
-      p1:{spawn:{x:40,y:320},platforms:[[0,350,1550,50],[430,250,170,20],[980,250,170,20]],spikes:[spike(260,350,62),spike(700,350,72),spike(1240,350,62)],exit:door(1450,350)},
-      p2:{spawn:{x:40,y:320},platforms:[[0,350,1550,50],[250,250,170,20],[790,250,170,20],[1250,250,120,20]],spikes:[spike(470,350,62),spike(920,350,72)],exit:door(1450,350)}
-    },
-    {
-      id:'2-10', name:'Broken Bridges', targetTime:30, worldW:1650, worldH:400,
-      p1:{spawn:{x:40,y:320},platforms:[[0,350,330,50],[420,350,300,50],[810,350,300,50],[1200,350,450,50]],spikes:[],exit:door(1550,350)},
-      p2:{spawn:{x:40,y:320},platforms:[[0,350,500,50],[590,350,300,50],[980,350,300,50],[1370,350,280,50]],spikes:[],exit:door(1550,350)}
-    },
-    {
-      id:'2-11', name:'The Convergence', targetTime:34, worldW:1800, worldH:400,
-      p1:{spawn:{x:40,y:320},platforms:[[0,350,1800,50],[480,270,150,20],[930,270,150,20],[1370,270,150,20]],spikes:[spike(260,350,54),spike(720,350,64),spike(1180,350,54),spike(1580,350,54)],exit:door(1700,350)},
-      p2:{spawn:{x:40,y:320},platforms:[[0,350,1800,50],[300,270,150,20],[760,270,150,20],[1210,270,150,20]],spikes:[spike(500,350,54),spike(960,350,64),spike(1410,350,54)],exit:door(1700,350)}
-    },
-    // LEVEL OF THE WEEK - 3 Stars Possible, insanely difficult 7s threshold.
-    {
-      id: 'LOTW', name: 'Shattered Symmetry', targetTime: 7.0, isWeekly: true,
-      worldW: 1900, worldH: 400,
-      p1: {
-        spawn: { x: 40, y: 320 },
-        platforms: [[0, 350, 1900, 50], [880, 250, 200, 100]], // Elevated sprint path mid-run
-        spikes: [spike(220, 350, 40), spike(620, 350, 80), spike(1220, 350, 100), spike(1420, 350, 60)],
-        exit: door(1800, 350),
-      },
-      p2: {
-        spawn: { x: 40, y: 320 }, platforms: [[0, 350, 1900, 50]],
-        spikes: [spike(420, 350, 60), spike(620, 350, 80), spike(1000, 350, 40), spike(1220, 350, 100), spike(1600, 350, 80)],
-        exit: door(1800, 350),
-      }
-    }
+
   ];
+
+
+  let dailyChallengeLoaded = false;
+  let dailyChallengeMessage = 'Loading today’s challenge…';
+  async function loadDailyChallenge() {
+    if (dailyChallengeLoaded) return;
+    try {
+      const response = await fetch(`daily-challenge.json?date=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Daily challenge unavailable (${response.status})`);
+      const payload = await response.json();
+      const today = new Date().toISOString().slice(0, 10);
+      const candidate = payload && payload.level;
+      const validWorld = (w) => w && w.spawn && Array.isArray(w.platforms) && Array.isArray(w.spikes) && w.exit;
+      if (payload.date !== today || !candidate || candidate.id !== `DAILY-${today}` || !validWorld(candidate.p1) || !validWorld(candidate.p2)) throw new Error('Today’s level is being generated. Please try again shortly.');
+      candidate.isDaily = true; candidate.dailyDate = payload.date; LEVELS.push(candidate);
+      dailyChallengeMessage = `TODAY · ${payload.date}`;
+    } catch (error) { dailyChallengeMessage = error.message || 'Daily challenge could not be loaded.'; }
+    dailyChallengeLoaded = true;
+  }
 
   // ---------------------------------------------------------
   // DOM REFS
@@ -310,11 +288,11 @@
 
   function isUnlocked(index) {
     if (index === 0) return true;
-    if (LEVELS[index].isWeekly) return true; // Weekly levels always open
+    if (LEVELS[index].isDaily) return true; // Daily challenge is always available
     
     // Find the previous normal level 
     let prevNormalIndex = index - 1;
-    while(prevNormalIndex >= 0 && LEVELS[prevNormalIndex].isWeekly) { prevNormalIndex--; }
+    while(prevNormalIndex >= 0 && LEVELS[prevNormalIndex].isDaily) { prevNormalIndex--; }
     
     if (prevNormalIndex < 0) return true;
     return !!progress[LEVELS[prevNormalIndex].id];
@@ -840,7 +818,7 @@
     levelGrid.innerHTML = '';
     
     // Standard Levels Section
-    const normalLevels = LEVELS.filter(l => !l.isWeekly);
+    const normalLevels = LEVELS.filter(l => !l.isDaily);
     normalLevels.forEach((lvl) => {
       const globalIndex = LEVELS.indexOf(lvl);
       const unlocked = isUnlocked(globalIndex);
@@ -858,44 +836,28 @@
       levelGrid.appendChild(card);
     });
 
-    // Weekly Levels Section
-    const weeklyLevels = LEVELS.filter(l => l.isWeekly);
-    if(weeklyLevels.length > 0) {
-      const weeklyWrapper = document.createElement('div');
-      weeklyWrapper.className = 'weekly-section';
-      weeklyWrapper.innerHTML = `
-        <div class="weekly-header">
-          <span class="eyebrow">CHALLENGE</span>
-          <h3>LEVEL OF THE WEEK</h3>
-        </div>
-      `;
-      levelGrid.appendChild(weeklyWrapper);
-      
-      weeklyLevels.forEach((lvl) => {
-        const globalIndex = LEVELS.indexOf(lvl);
-        const unlocked = isUnlocked(globalIndex);
-        const rec = progress[lvl.id];
-        const card = document.createElement('div');
-        card.className = `level-card weekly-card ${unlocked ? 'unlocked' : 'locked'}`;
-        
-        const starsHtml = [0, 1, 2].map((si) => `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`).join('');
-        
-        card.innerHTML = `
-          <span class="num">LOTW</span>
-          <span class="name">${lvl.name}</span>
-          <span class="card-stars">${starsHtml}</span>
-          ${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : ''}
-        `;
-        if (unlocked) card.addEventListener('click', () => startLevel(globalIndex));
-        levelGrid.appendChild(card);
-      });
-    }
+    // Daily challenge — one generated stage, refreshed every UTC day.
+    const dailyLevels = LEVELS.filter(l => l.isDaily);
+    const dailyWrapper = document.createElement('div');
+    dailyWrapper.className = 'weekly-section daily-section';
+    dailyWrapper.innerHTML = `<div class="weekly-header"><span class="eyebrow">${dailyLevels.length ? 'NEW EVERY DAY' : 'DAILY CHALLENGE'}</span><h3>LEVEL OF THE DAY</h3><p class="daily-date">${dailyChallengeMessage}</p></div>`;
+    levelGrid.appendChild(dailyWrapper);
+    dailyLevels.forEach((lvl) => {
+      const globalIndex = LEVELS.indexOf(lvl), rec = progress[lvl.id];
+      const card = document.createElement('div');
+      card.className = 'level-card weekly-card daily-card unlocked';
+      const starsHtml = [0,1,2].map((si) => `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`).join('');
+      card.innerHTML = `<span class="num">${lvl.dailyDate || lvl.id}</span><span class="name">${lvl.name}</span><span class="card-stars">${starsHtml}</span>${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : '<span class="card-time">Fresh challenge</span>'}`;
+      card.addEventListener('click', () => startLevel(globalIndex));
+      levelGrid.appendChild(card);
+    });
   }
 
   // ---------------------------------------------------------
   // UI WIRING & AUDIO SYSTEM
   // ---------------------------------------------------------
-  $('#btn-play').addEventListener('click', () => {
+  $('#btn-play').addEventListener('click', async () => {
+    await loadDailyChallenge();
     renderLevelGrid();
     showScreen('levels');
   });
