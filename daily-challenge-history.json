@@ -1,0 +1,24 @@
+[
+  {
+    "date": "2026-12-11",
+    "hash": "7aaa77bb126431c84382941f45728c6709a57498a221a8067bd301eaa55e16ff",
+    "name": "Rift Runner // After Hours",
+    "features": [
+      "PORTAL TRANSIT",
+      "MOVING SAWS",
+      "PULSE LASERS",
+      "SPIKE FIELDS"
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "hash": "0fe5e55f4e3869adaadeef0ca042fe64c8cc046fe7169ba1415f886886c5441c",
+    "name": "Afterimage Arcade // After Hours",
+    "features": [
+      "PORTAL TRANSIT",
+      "MOVING SAWS",
+      "PULSE LASERS",
+      "SPRING PADS"
+    ]
+  }
+]

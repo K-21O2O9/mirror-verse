@@ -216,8 +216,8 @@
       const payload = await response.json();
       const today = new Date().toISOString().slice(0, 10);
       const candidate = payload && payload.level;
-      const validWorld = (w) => w && w.spawn && Array.isArray(w.platforms) && Array.isArray(w.spikes) && w.exit;
-      if (payload.date !== today || !candidate || candidate.id !== `DAILY-${today}` || !validWorld(candidate.p1) || !validWorld(candidate.p2)) throw new Error('Today’s level is being generated. Please try again shortly.');
+      const validWorld = (w) => w && w.spawn && Array.isArray(w.platforms) && Array.isArray(w.spikes) && w.exit && Array.isArray(w.portals) && Array.isArray(w.movingHazards) && Array.isArray(w.laserGates);
+      if (payload.date !== today || payload.generatorVersion < 3 || !candidate || candidate.id !== `DAILY-v3-${today}` || !validWorld(candidate.p1) || !validWorld(candidate.p2)) throw new Error('Today’s level is being generated. Please try again shortly.');
       candidate.isDaily = true; candidate.dailyDate = payload.date; LEVELS.push(candidate);
       dailyChallengeMessage = `TODAY · ${payload.date}`;
     } catch (error) { dailyChallengeMessage = error.message || 'Daily challenge could not be loaded.'; }
@@ -500,7 +500,7 @@
   function makePlayer(worldData) {
     return {
       x: worldData.spawn.x, y: worldData.spawn.y, vx: 0, vy: 0,
-      onGround: false, coyote: 0, dead: false, finished: false, world: worldData
+      onGround: false, coyote: 0, dead: false, finished: false, portalCooldown: 0, bounceCooldown: 0, world: worldData
     };
   }
 
@@ -552,6 +552,11 @@
     return { x: p.x, y: p.y, w: PLAYER_W, h: PLAYER_H };
   }
 
+  function movingHazardRect(hazard, time) {
+    const offset = Math.sin(time * hazard.speed + hazard.phase) * hazard.range;
+    return { x: hazard.x + (hazard.axis === 'x' ? offset : 0), y: hazard.y + (hazard.axis === 'y' ? offset : 0), w: hazard.w, h: hazard.h };
+  }
+
   function stepPlayer(p, dt) {
     if (p.dead || p.finished) return; 
 
@@ -583,10 +588,47 @@
     p.y += p.vy * dt;
     resolveAxis(p, 'y');
 
-    const rect = playerRect(p);
+    p.bounceCooldown = Math.max(0, p.bounceCooldown - dt);
+    let rect = playerRect(p);
+    for (const pad of (p.world.bouncePads || [])) {
+      if (p.bounceCooldown <= 0 && p.vy >= 0 && rectsOverlap(rect, pad)) {
+        p.y = pad.y - PLAYER_H;
+        p.vy = pad.boost || -820;
+        p.onGround = false;
+        p.bounceCooldown = 0.7;
+        rect = playerRect(p);
+        break;
+      }
+    }
     for (const s of p.world.spikes) {
-      if (rectsOverlap(rect, { x: s.x + 3, y: s.y + 4, w: s.w - 6, h: s.h - 4 })) {
-        p.dead = true;
+      if (rectsOverlap(rect, { x: s.x + 3, y: s.y + 4, w: s.w - 6, h: s.h - 4 })) p.dead = true;
+    }
+
+    // Moving saws are real collision hazards, not decorative sprites.
+    for (const saw of (p.world.movingHazards || [])) {
+      const hazard = movingHazardRect(saw, elapsed);
+      if (rectsOverlap(rect, hazard)) p.dead = true;
+    }
+
+    // Pulse lasers can be crossed safely during their off-cycle.
+    for (const gate of (p.world.laserGates || [])) {
+      const phase = ((elapsed + (gate.phase || 0)) % gate.period + gate.period) % gate.period;
+      if (phase < gate.activeFor && rectsOverlap(rect, gate)) p.dead = true;
+    }
+
+    // Portals preserve horizontal momentum and give a short re-entry cooldown.
+    p.portalCooldown = Math.max(0, p.portalCooldown - dt);
+    if (p.portalCooldown <= 0) {
+      for (const portal of (p.world.portals || [])) {
+        if (rectsOverlap(rect, portal)) {
+          p.x = portal.toX;
+          p.y = portal.toY;
+          p.vy = 0;
+          p.onGround = false;
+          p.portalCooldown = 0.55;
+          rect = playerRect(p);
+          break;
+        }
       }
     }
 
@@ -735,6 +777,53 @@
       }
     }
 
+    // Spring pads launch the player upward when touched from above.
+    for (const pad of (player.world.bouncePads || [])) {
+      ctx.save(); ctx.fillStyle = '#59f0ad'; ctx.strokeStyle = '#d0ffea';
+      ctx.shadowColor = '#59f0ad'; ctx.shadowBlur = 12 / scale;
+      ctx.fillRect(pad.x, pad.y, pad.w, pad.h); ctx.strokeRect(pad.x, pad.y, pad.w, pad.h);
+      ctx.beginPath(); ctx.moveTo(pad.x + 5, pad.y - 5); ctx.lineTo(pad.x + pad.w / 2, pad.y - 13); ctx.lineTo(pad.x + pad.w - 5, pad.y - 5); ctx.stroke(); ctx.restore();
+    }
+
+    // Portal entrances and exits glow in both realities.
+    for (const portal of (player.world.portals || [])) {
+      for (const px of [portal.x, portal.toX]) {
+        ctx.save();
+        ctx.strokeStyle = portal.color || accent;
+        ctx.fillStyle = 'rgba(80,120,255,0.10)';
+        ctx.lineWidth = 4 / scale;
+        ctx.shadowColor = portal.color || accent;
+        ctx.shadowBlur = 18 / scale;
+        ctx.beginPath();
+        ctx.ellipse(px + portal.w / 2, portal.y + portal.h / 2, portal.w * 0.48, portal.h * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+    }
+
+    // Oscillating saws move on their authored axis and damage on contact.
+    for (const saw of (player.world.movingHazards || [])) {
+      const hazard = movingHazardRect(saw, elapsed);
+      const cx = hazard.x + hazard.w / 2, cy = hazard.y + hazard.h / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(elapsed * 3.2 * (saw.direction || 1));
+      ctx.fillStyle = '#d8e2f0'; ctx.strokeStyle = '#ff7a45'; ctx.lineWidth = 2 / scale;
+      ctx.shadowColor = '#ff7a45'; ctx.shadowBlur = 10 / scale;
+      ctx.beginPath();
+      const radius = Math.min(hazard.w, hazard.h) * 0.48;
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; const r = i % 2 ? radius * 0.72 : radius; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+
+    // Timed laser gates pulse; their collision window matches the animation.
+    for (const gate of (player.world.laserGates || [])) {
+      const phase = ((elapsed + (gate.phase || 0)) % gate.period + gate.period) % gate.period;
+      const active = phase < gate.activeFor;
+      ctx.save(); ctx.fillStyle = active ? '#ff365f' : '#31404f';
+      ctx.shadowColor = active ? '#ff365f' : 'transparent'; ctx.shadowBlur = active ? 14 / scale : 0;
+      ctx.fillRect(gate.x, gate.y, gate.w, gate.h);
+      ctx.strokeStyle = active ? '#ffd1dc' : '#536477'; ctx.lineWidth = 2 / scale;
+      ctx.strokeRect(gate.x, gate.y, gate.w, gate.h); ctx.restore();
+    }
+
     ctx.fillStyle = 'rgba(255,207,92,0.12)';
     ctx.strokeStyle = COLOR_AMBER;
     ctx.lineWidth = 2 / scale;
@@ -847,7 +936,7 @@
       const card = document.createElement('div');
       card.className = 'level-card weekly-card daily-card unlocked';
       const starsHtml = [0,1,2].map((si) => `<span class="${rec && si < rec.stars ? 'lit' : ''}">★</span>`).join('');
-      card.innerHTML = `<span class="num">${lvl.dailyDate || lvl.id}</span><span class="name">${lvl.name}</span><span class="card-stars">${starsHtml}</span>${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : '<span class="card-time">Fresh challenge</span>'}`;
+      card.innerHTML = `<span class="num">${lvl.dailyDate || lvl.id}</span><span class="name">${lvl.name}</span><span class="daily-features">${(lvl.features || []).join(' · ')}</span><span class="card-stars">${starsHtml}</span>${rec ? `<span class="card-time">${rec.bestTime.toFixed(1)}s</span>` : '<span class="card-time">Fresh challenge</span>'}`;
       card.addEventListener('click', () => startLevel(globalIndex));
       levelGrid.appendChild(card);
     });
