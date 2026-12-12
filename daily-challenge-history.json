@@ -20,5 +20,16 @@
       "PULSE LASERS",
       "SPRING PADS"
     ]
+  },
+  {
+    "date": "2026-12-12",
+    "hash": "c9e98729fb02a6461561a3fb349b56bcd61c57b4b10c2e3d581a7dd0f6adadb6",
+    "name": "The Folding Track // Rift Edition",
+    "features": [
+      "PORTAL TRANSIT",
+      "PULSE LASERS",
+      "SPIKE FIELDS",
+      "SPRING PADS"
+    ]
   }
 ]

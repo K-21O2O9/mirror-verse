@@ -1,18 +1,18 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "generatorVersion": 3,
   "level": {
-    "id": "DAILY-v3-2026-12-11",
-    "name": "Afterimage Arcade // After Hours",
+    "id": "DAILY-v3-2026-12-12",
+    "name": "The Folding Track // Rift Edition",
     "targetTime": 22,
     "worldW": 1800,
     "worldH": 400,
     "isDaily": true,
-    "dailyDate": "2026-12-11",
+    "dailyDate": "2026-12-12",
     "features": [
       "PORTAL TRANSIT",
-      "MOVING SAWS",
       "PULSE LASERS",
+      "SPIKE FIELDS",
       "SPRING PADS"
     ],
     "p1": {
@@ -28,60 +28,50 @@
           50
         ]
       ],
-      "spikes": [],
+      "spikes": [
+        {
+          "x": 857,
+          "y": 328,
+          "w": 40,
+          "h": 22
+        },
+        {
+          "x": 1522,
+          "y": 328,
+          "w": 39,
+          "h": 22
+        }
+      ],
       "portals": [
         {
-          "x": 391,
+          "x": 442,
           "y": 288,
           "w": 38,
           "h": 62,
-          "toX": 693,
+          "toX": 660,
           "toY": 322,
           "color": "#a56bff"
         }
       ],
       "bouncePads": [
         {
-          "x": 1162,
+          "x": 250,
           "y": 340,
           "w": 48,
           "h": 10,
           "boost": -820.0
         }
       ],
-      "movingHazards": [
-        {
-          "x": 250,
-          "y": 325,
-          "w": 30,
-          "h": 25,
-          "axis": "x",
-          "range": 11,
-          "speed": 1.33,
-          "phase": 2.239,
-          "direction": -1
-        },
-        {
-          "x": 868,
-          "y": 325,
-          "w": 30,
-          "h": 25,
-          "axis": "x",
-          "range": 10,
-          "speed": 0.813,
-          "phase": 4.064,
-          "direction": 1
-        }
-      ],
+      "movingHazards": [],
       "laserGates": [
         {
-          "x": 1536,
+          "x": 1156,
           "y": 322,
           "w": 28,
           "h": 28,
-          "period": 2.84,
-          "activeFor": 1.48,
-          "phase": 1.82
+          "period": 2.89,
+          "activeFor": 1.19,
+          "phase": 0.55
         }
       ],
       "exit": {
@@ -104,60 +94,50 @@
           50
         ]
       ],
-      "spikes": [],
+      "spikes": [
+        {
+          "x": 857,
+          "y": 328,
+          "w": 35,
+          "h": 22
+        },
+        {
+          "x": 1521,
+          "y": 328,
+          "w": 37,
+          "h": 22
+        }
+      ],
       "portals": [
         {
-          "x": 393,
+          "x": 442,
           "y": 288,
           "w": 38,
           "h": 62,
-          "toX": 694,
+          "toX": 661,
           "toY": 322,
           "color": "#35d8ff"
         }
       ],
       "bouncePads": [
         {
-          "x": 1158,
+          "x": 247,
           "y": 340,
           "w": 48,
           "h": 10,
           "boost": -820.0
         }
       ],
-      "movingHazards": [
-        {
-          "x": 251,
-          "y": 325,
-          "w": 30,
-          "h": 25,
-          "axis": "x",
-          "range": 9,
-          "speed": 1.137,
-          "phase": 3.288,
-          "direction": -1
-        },
-        {
-          "x": 865,
-          "y": 325,
-          "w": 30,
-          "h": 25,
-          "axis": "x",
-          "range": 10,
-          "speed": 0.977,
-          "phase": 0.282,
-          "direction": -1
-        }
-      ],
+      "movingHazards": [],
       "laserGates": [
         {
-          "x": 1535,
+          "x": 1157,
           "y": 322,
           "w": 28,
           "h": 28,
-          "period": 3.05,
-          "activeFor": 1.25,
-          "phase": 1.78
+          "period": 3.08,
+          "activeFor": 1.19,
+          "phase": 0.61
         }
       ],
       "exit": {
