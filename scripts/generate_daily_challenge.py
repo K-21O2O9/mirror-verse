@@ -41,9 +41,9 @@ def simulate(level):
     # to clear the next pit or hazard using the game's 680 px/s jump impulse.
     triggers = sorted(set(
         [gap["x"] - 88 for w in worlds for gap in w.get("gaps", [])] +
-        [hazard["x"] - 30 for w in worlds for hazard in w.get("spikes", [])] +
+        [hazard["x"] - 80 for w in worlds for hazard in w.get("spikes", [])] +
         [hazard["x"] - 100 for w in worlds for hazard in w.get("movingHazards", [])] +
-        [gate["x"] - 30 for w in worlds for gate in w.get("laserGates", [])]
+        [gate["x"] - 80 for w in worlds for gate in w.get("laserGates", [])]
     ))
     trigger_index = 0
     t = 0.0
@@ -127,7 +127,7 @@ def build(day, attempt=0):
             # The threat type differs between realities, but its station is aligned
             # so one deliberate jump input must protect both avatars.
             if kind in ("spike", "double-spike"):
-                width = rng.randint(42, 54) if kind == "spike" else rng.randint(66, 78)
+                width = rng.randint(42, 54) if kind == "spike" else rng.randint(58, 64)
                 spikes.append({"x": x + rng.randint(-5, 5), "y": GROUND_Y - 22, "w": width, "h": 22})
             if kind == "saw":
                 saws.append({"x": x + rng.randint(-5, 5), "y": GROUND_Y - 28,
