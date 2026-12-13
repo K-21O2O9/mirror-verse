@@ -41,7 +41,7 @@ def simulate(level):
     # to clear the next pit or hazard using the game's 680 px/s jump impulse.
     triggers = sorted(set(
         [gap["x"] - 88 for w in worlds for gap in w.get("gaps", [])] +
-        [hazard["x"] - 100 for w in worlds
+        [hazard["x"] - 75 for w in worlds
          for key in ("spikes", "movingHazards", "laserGates") for hazard in w.get(key, [])]
     ))
     trigger_index = 0
