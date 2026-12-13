@@ -1,6 +1,12 @@
 name: Generate Daily Mirror-Verse Challenge
 
 on:
+  push:
+    paths:
+      - "scripts/generate_daily_challenge.py"
+      - "tests/test_daily_challenge.py"
+      - "game.js"
+      - ".github/workflows/daily-challenge.yml"
   schedule:
     - cron: "5 0 * * *"
   workflow_dispatch:
