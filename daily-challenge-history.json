@@ -42,5 +42,18 @@
       "PULSE LASERS",
       "SPIKE FIELDS"
     ]
+  },
+  {
+    "date": "2026-12-13",
+    "hash": "2a2d4c1c0a2b4543568970d875c0e4bbf9a90e210a34bae37899a65815c0d544",
+    "name": "Hollow Skyline",
+    "features": [
+      "VOID INDUSTRIAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]

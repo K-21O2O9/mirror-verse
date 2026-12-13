@@ -1,19 +1,21 @@
 {
   "date": "2026-12-13",
-  "generatorVersion": 3,
+  "generatorVersion": 4,
   "level": {
-    "id": "DAILY-v3-2026-12-13",
-    "name": "Afterimage Arcade // After Hours",
-    "targetTime": 22,
+    "id": "DAILY-v4-2026-12-13",
+    "name": "Hollow Skyline",
+    "targetTime": 28,
     "worldW": 1800,
     "worldH": 400,
     "isDaily": true,
     "dailyDate": "2026-12-13",
     "features": [
-      "PORTAL TRANSIT",
-      "MOVING SAWS",
-      "PULSE LASERS",
-      "SPIKE FIELDS"
+      "VOID INDUSTRIAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
     ],
     "p1": {
       "spawn": {
@@ -24,63 +26,99 @@
         [
           0,
           350,
-          1800,
+          500,
           50
+        ],
+        [
+          556,
+          350,
+          344,
+          50
+        ],
+        [
+          957,
+          350,
+          343,
+          50
+        ],
+        [
+          1351,
+          350,
+          449,
+          50
+        ],
+        [
+          220,
+          175,
+          120,
+          16
+        ],
+        [
+          620,
+          125,
+          240,
+          16
+        ],
+        [
+          1080,
+          95,
+          180,
+          16
+        ],
+        [
+          1510,
+          160,
+          150,
+          16
         ]
       ],
       "spikes": [
         {
-          "x": 250,
+          "x": 251,
           "y": 328,
-          "w": 42,
+          "w": 58,
+          "h": 22
+        },
+        {
+          "x": 699,
+          "y": 328,
+          "w": 46,
+          "h": 22
+        },
+        {
+          "x": 1102,
+          "y": 328,
+          "w": 49,
           "h": 22
         }
       ],
-      "portals": [
-        {
-          "x": 398,
-          "y": 288,
-          "w": 38,
-          "h": 62,
-          "toX": 688,
-          "toY": 322,
-          "color": "#a56bff"
-        }
-      ],
+      "portals": [],
       "bouncePads": [],
       "movingHazards": [
         {
-          "x": 859,
-          "y": 325,
+          "x": 1595,
+          "y": 322,
           "w": 30,
-          "h": 25,
+          "h": 26,
           "axis": "x",
-          "range": 12,
-          "speed": 1.25,
-          "phase": 4.939,
-          "direction": 1
-        },
-        {
-          "x": 1533,
-          "y": 325,
-          "w": 30,
-          "h": 25,
-          "axis": "x",
-          "range": 8,
-          "speed": 1.295,
-          "phase": 1.544,
-          "direction": 1
+          "range": 16,
+          "speed": 1.016,
+          "phase": 4.891
         }
       ],
-      "laserGates": [
+      "laserGates": [],
+      "gaps": [
         {
-          "x": 1174,
-          "y": 322,
-          "w": 28,
-          "h": 28,
-          "period": 3.79,
-          "activeFor": 1.51,
-          "phase": 1.72
+          "x": 500,
+          "w": 56
+        },
+        {
+          "x": 900,
+          "w": 57
+        },
+        {
+          "x": 1300,
+          "w": 51
         }
       ],
       "exit": {
@@ -99,63 +137,101 @@
         [
           0,
           350,
-          1800,
+          500,
           50
+        ],
+        [
+          556,
+          350,
+          344,
+          50
+        ],
+        [
+          957,
+          350,
+          343,
+          50
+        ],
+        [
+          1351,
+          350,
+          449,
+          50
+        ],
+        [
+          410,
+          110,
+          260,
+          16
+        ],
+        [
+          930,
+          165,
+          150,
+          16
+        ],
+        [
+          1350,
+          115,
+          250,
+          16
         ]
       ],
       "spikes": [
         {
-          "x": 252,
+          "x": 253,
           "y": 328,
-          "w": 42,
+          "w": 53,
           "h": 22
         }
       ],
-      "portals": [
-        {
-          "x": 395,
-          "y": 288,
-          "w": 38,
-          "h": 62,
-          "toX": 687,
-          "toY": 322,
-          "color": "#35d8ff"
-        }
-      ],
+      "portals": [],
       "bouncePads": [],
       "movingHazards": [
         {
-          "x": 863,
-          "y": 325,
+          "x": 703,
+          "y": 322,
           "w": 30,
-          "h": 25,
+          "h": 26,
           "axis": "x",
-          "range": 13,
-          "speed": 1.075,
-          "phase": 3.185,
-          "direction": -1
+          "range": 17,
+          "speed": 1.592,
+          "phase": 2.573
         },
         {
-          "x": 1535,
-          "y": 325,
+          "x": 1102,
+          "y": 322,
           "w": 30,
-          "h": 25,
+          "h": 26,
           "axis": "x",
-          "range": 6,
-          "speed": 1.161,
-          "phase": 5.278,
-          "direction": -1
+          "range": 17,
+          "speed": 1.594,
+          "phase": 4.343
         }
       ],
       "laserGates": [
         {
-          "x": 1172,
-          "y": 322,
+          "x": 1604,
+          "y": 320,
           "w": 28,
-          "h": 28,
-          "period": 3.82,
-          "activeFor": 1.06,
-          "phase": 1.92
+          "h": 30,
+          "period": 2.56,
+          "activeFor": 1.54,
+          "phase": 4.571
+        }
+      ],
+      "gaps": [
+        {
+          "x": 500,
+          "w": 56
+        },
+        {
+          "x": 900,
+          "w": 57
+        },
+        {
+          "x": 1300,
+          "w": 51
         }
       ],
       "exit": {
@@ -168,7 +244,7 @@
   },
   "validation": {
     "passed": true,
-    "method": "two-world shared-input physics simulation",
-    "result": "both realities reached the exit"
+    "method": "240 Hz two-reality shared-input physics simulation",
+    "result": "both realities completed with shared controls and game movement physics"
   }
 }
