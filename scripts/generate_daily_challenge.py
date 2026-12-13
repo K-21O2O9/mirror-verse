@@ -96,10 +96,10 @@ def simulate(level):
 
 def build(day, attempt=0):
     rng = random.Random(f"{day.isoformat()}:{attempt}:mirror-verse-v4")
-    gap_starts = [510, 930, 1370]
+    gap_starts = [500, 900, 1300]
     gap_widths = [rng.randint(52, 62), rng.randint(56, 68), rng.randint(50, 64)]
     gaps = [{"x": x, "w": width} for x, width in zip(gap_starts, gap_widths)]
-    stations = [250, 740, 1160, 1600]
+    stations = [250, 700, 1100, 1600]
     worlds = []
     base_kinds = [rng.choice(["spike", "saw", "laser", "double-spike"]) for _ in stations]
     kind_order = ["spike", "saw", "laser", "double-spike"]
