@@ -179,10 +179,10 @@
     if (busy || document.visibilityState !== "visible") return;
     busy = true;
     try {
-      const response = await fetch(url + "/rest/v1/rpc/site_presence_ping", {
+      const response = await fetch(url + "/functions/v1/site-presence", {
         method: "POST",
         headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_session_id: sessionId, p_app_id: appId }),
+        body: JSON.stringify({ session_id: sessionId, app_id: appId }),
         cache: "no-store",
         keepalive: true
       });
