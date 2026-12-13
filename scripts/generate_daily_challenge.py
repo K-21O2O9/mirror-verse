@@ -100,6 +100,8 @@ def build(day, attempt=0):
     gaps = [{"x": x, "w": width} for x, width in zip(gap_starts, gap_widths)]
     stations = [250, 740, 1160, 1600]
     worlds = []
+    base_kinds = [rng.choice(["spike", "saw", "laser", "double-spike"]) for _ in stations]
+    kind_order = ["spike", "saw", "laser", "double-spike"]
     for world_index in range(2):
         platforms = []
         cursor = 0
@@ -119,7 +121,8 @@ def build(day, attempt=0):
         platforms.extend(upper)
         spikes, saws, lasers = [], [], []
         for station_index, x in enumerate(stations):
-            kind = rng.choice(["spike", "saw", "laser", "double-spike"])
+            base_kind = base_kinds[station_index]
+            kind = base_kind if world_index == 0 else kind_order[(kind_order.index(base_kind) + 1) % len(kind_order)]
             # The threat type differs between realities, but its station is aligned
             # so one deliberate jump input must protect both avatars.
             if kind in ("spike", "double-spike"):
