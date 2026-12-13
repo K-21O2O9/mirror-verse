@@ -217,7 +217,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const candidate = payload && payload.level;
       const validWorld = (w) => w && w.spawn && Array.isArray(w.platforms) && Array.isArray(w.spikes) && w.exit && Array.isArray(w.portals) && Array.isArray(w.movingHazards) && Array.isArray(w.laserGates);
-      if (payload.date !== today || payload.generatorVersion < 3 || !candidate || candidate.id !== `DAILY-v3-${today}` || !validWorld(candidate.p1) || !validWorld(candidate.p2)) throw new Error('Today’s level is being generated. Please try again shortly.');
+      if (payload.date !== today || payload.generatorVersion < 4 || !candidate || candidate.id !== `DAILY-v4-${today}` || !validWorld(candidate.p1) || !validWorld(candidate.p2)) throw new Error('Today’s level is being generated. Please try again shortly.');
       candidate.isDaily = true; candidate.dailyDate = payload.date; LEVELS.push(candidate);
       dailyChallengeMessage = `TODAY · ${payload.date}`;
     } catch (error) { dailyChallengeMessage = error.message || 'Daily challenge could not be loaded.'; }
