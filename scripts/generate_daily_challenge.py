@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a fresh Mirror-Verse daily level and verify both realities before publishing."""
+"""Generate a varied daily Mirror-Verse stage and validate both realities with game-like physics."""
 import datetime as dt
 import hashlib
 import json
@@ -8,166 +8,201 @@ import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'daily-challenge.json'
-HISTORY = ROOT / 'daily-challenge-history.json'
-WORLD_W, GROUND_Y, WORLD_H = 1800, 350, 400
-PW, PH = 24, 28
-GRAVITY, JUMP, ACCEL, MAX_SPEED = 2200.0, -680.0, 3000.0, 260.0
-NAMES = ['Portal Postcard', 'Rift Runner', 'Sawtooth Skyline', 'Laser Lagoon', 'The Folding Track', 'Quantum Switchyard', 'Neon Detour', 'Twin Gate Tango', 'The Shifting Exit', 'Afterimage Arcade', 'Rift Relay', 'Pulsework Passage', 'Chromatic Shortcut', 'The Unstable Shortcut', 'Orbit Breaker', 'Prism Freightline']
+OUTPUT = ROOT / "daily-challenge.json"
+HISTORY = ROOT / "daily-challenge-history.json"
+WORLD_W, WORLD_H, GROUND_Y = 1800, 400, 350
+PLAYER_W, PLAYER_H = 24, 28
+GRAVITY, JUMP_VELOCITY, MAX_SPEED, ACCEL = 2200.0, -680.0, 260.0, 3000.0
+DT = 1 / 240
+NAMES = [
+    "Abyssal Switchback", "False Floor Protocol", "Neon Catacombs",
+    "The Shattered Causeway", "Trust Fall Express", "Riftglass Run",
+    "Dead Air District", "The Last Safe Platform", "Voltage Graveyard",
+    "No-Map Nightmare", "Hollow Skyline", "Afterimage Gauntlet",
+    "The Unforgiving Shortcut", "Glassjaw Crossing", "Redline Labyrinth",
+    "One More Mistake", "The Drop Was A Lie", "Borrowed Ground"
+]
+THEMES = ["OBSIDIAN RUINS", "NEON FLOODPLAIN", "RIFT CATHEDRAL", "BROKEN SKYWAY", "VOID INDUSTRIAL"]
 
 def overlap(a, b):
     return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1]
 
-def hazard_x(h, t):
-    return h['x'] + (math.sin(t * h['speed'] + h['phase']) * h['range'] if h['axis'] == 'x' else 0)
+def hazard_rect(h, t):
+    offset = math.sin(t * h["speed"] + h["phase"]) * h["range"]
+    return (h["x"] + (offset if h.get("axis") == "x" else 0),
+            h["y"] + (offset if h.get("axis") == "y" else 0), h["w"], h["h"])
 
-def validate(level):
-    """Simulate the actual shared-right/shared-jump idea against both worlds."""
-    worlds = [level['p1'], level['p2']]
-    states = []
-    for w in worlds:
-        states.append({'x': float(w['spawn']['x']), 'y': float(w['spawn']['y']), 'vx': 0.0, 'vy': 0.0,
-                       'ground': False, 'portal_cd': 0.0, 'bounce_cd': 0.0, 'dead': False})
-    dt_step = 1 / 240
+def simulate(level):
+    """Run the real movement constants against both worlds using one shared jump stream."""
+    worlds = [level["p1"], level["p2"]]
+    states = [{"x": float(w["spawn"]["x"]), "y": float(w["spawn"]["y"]),
+               "vx": 0.0, "vy": 0.0, "ground": True} for w in worlds]
+    # The same input is sent to both avatars. Each jump is scheduled early enough
+    # to clear the next pit or hazard using the game's 680 px/s jump impulse.
+    triggers = sorted(set(
+        [gap["x"] - 88 for w in worlds for gap in w.get("gaps", [])] +
+        [hazard["x"] - 100 for w in worlds
+         for key in ("spikes", "movingHazards", "laserGates") for hazard in w.get(key, [])]
+    ))
+    trigger_index = 0
     t = 0.0
-    max_steps = 240 * 18
-    for _ in range(max_steps):
-        # Both worlds receive the same right and jump input. Jump when the first
-        # avatar reaches the next authored obstacle; coyote/jump buffering is
-        # intentionally not needed by this conservative generated route.
-        obstacle_edges = []
-        for w in worlds:
-            edges = [s['x'] for s in w['spikes']]
-            edges += [h['x'] - h['range'] for h in w.get('movingHazards', [])]
-            edges += [g['x'] for g in w.get('laserGates', [])]
-            obstacle_edges.extend(x for x in edges if x > min(st['x'] for st in states) + 5)
-        next_edge = min(obstacle_edges) if obstacle_edges else WORLD_W
-        should_jump = any(st['ground'] and st['x'] >= next_edge - 76 for st in states)
-        for idx, (st, w) in enumerate(zip(states, worlds)):
-            st['vx'] = min(MAX_SPEED, st['vx'] + ACCEL * dt_step)
-            if should_jump and st['ground']:
-                st['vy'] = JUMP
-                st['ground'] = False
-            st['vy'] = min(1400.0, st['vy'] + GRAVITY * dt_step)
-            st['x'] += st['vx'] * dt_step
-            st['y'] += st['vy'] * dt_step
-            if st['y'] + PH >= GROUND_Y:
-                st['y'] = GROUND_Y - PH
-                st['vy'] = 0.0
-                st['ground'] = True
-            st['bounce_cd'] = max(0.0, st['bounce_cd'] - dt_step)
-            rect = (st['x'], st['y'], PW, PH)
-            for pad in w.get('bouncePads', []):
-                if st['bounce_cd'] <= 0 and st['vy'] >= 0 and overlap(rect, (pad['x'], pad['y'], pad['w'], pad['h'])):
-                    st['y'] = pad['y'] - PH
-                    st['vy'] = pad['boost']
-                    st['ground'] = False
-                    st['bounce_cd'] = 0.7
-                    rect = (st['x'], st['y'], PW, PH)
-                    break
-            for s in w['spikes']:
-                if overlap(rect, (s['x'] + 3, s['y'] + 4, s['w'] - 6, s['h'] - 4)):
-                    return False, f"spike collision in reality {idx + 1} at t={t:.2f}"
-            for h in w.get('movingHazards', []):
-                hx = hazard_x(h, t)
-                if overlap(rect, (hx, h['y'], h['w'], h['h'])):
-                    return False, f"moving saw collision in reality {idx + 1} at t={t:.2f}"
-            for g in w.get('laserGates', []):
-                phase = (t + g['phase']) % g['period']
-                if phase < g['activeFor'] and overlap(rect, (g['x'], g['y'], g['w'], g['h'])):
-                    return False, f"active laser collision in reality {idx + 1} at t={t:.2f}"
-            st['portal_cd'] = max(0.0, st['portal_cd'] - dt_step)
-            if st['portal_cd'] <= 0:
-                for portal in w.get('portals', []):
-                    if overlap(rect, (portal['x'], portal['y'], portal['w'], portal['h'])):
-                        st['x'], st['y'], st['vy'] = float(portal['toX']), float(portal['toY']), 0.0
-                        st['ground'] = False
-                        st['portal_cd'] = 0.55
-                        break
-            if st['y'] > WORLD_H + 140:
-                return False, f"fell out of reality {idx + 1}"
-        t += dt_step
-        if all(st['x'] >= WORLD_W - 65 for st in states):
-            return True, 'both realities reached the exit'
-    return False, 'simulation timed out'
+    for _ in range(240 * 18):
+        lead_x = min(s["x"] for s in states)
+        jump_now = trigger_index < len(triggers) and lead_x >= triggers[trigger_index]
+        if jump_now:
+            trigger_index += 1
+        for state, world in zip(states, worlds):
+            state["vx"] = min(MAX_SPEED, state["vx"] + ACCEL * DT)
+            if jump_now and state["ground"]:
+                state["vy"] = JUMP_VELOCITY
+                state["ground"] = False
+            state["vy"] = min(1400.0, state["vy"] + GRAVITY * DT)
+            old_y = state["y"]
+            state["x"] += state["vx"] * DT
+            state["y"] += state["vy"] * DT
+            state["ground"] = False
+            rect = (state["x"], state["y"], PLAYER_W, PLAYER_H)
+            # Platform collision mirrors the game's vertical landing resolution.
+            for platform in world["platforms"]:
+                px, py, pw, ph = platform
+                if overlap(rect, (px, py, pw, ph)):
+                    if state["vy"] > 0 and old_y + PLAYER_H <= py + 2:
+                        state["y"] = py - PLAYER_H
+                        state["vy"] = 0.0
+                        state["ground"] = True
+                        rect = (state["x"], state["y"], PLAYER_W, PLAYER_H)
+                    elif state["vy"] < 0 and old_y >= py + ph - 2:
+                        state["y"] = py + ph
+                        state["vy"] = 0.0
+                        rect = (state["x"], state["y"], PLAYER_W, PLAYER_H)
+            rect = (state["x"], state["y"], PLAYER_W, PLAYER_H)
+            for spike in world["spikes"]:
+                if overlap(rect, (spike["x"] + 3, spike["y"] + 4, spike["w"] - 6, spike["h"] - 4)):
+                    return False, f"spike collision in reality {worlds.index(world) + 1} at {t:.2f}s"
+            for saw in world["movingHazards"]:
+                if overlap(rect, hazard_rect(saw, t)):
+                    return False, f"moving hazard collision in reality {worlds.index(world) + 1} at {t:.2f}s"
+            for gate in world["laserGates"]:
+                phase = (t + gate["phase"]) % gate["period"]
+                if phase < gate["activeFor"] and overlap(rect, (gate["x"], gate["y"], gate["w"], gate["h"])):
+                    return False, f"laser collision in reality {worlds.index(world) + 1} at {t:.2f}s"
+            if state["y"] > WORLD_H + 140:
+                return False, f"fell into a pit in reality {worlds.index(world) + 1}"
+        t += DT
+        if all(s["x"] + PLAYER_W >= WORLD_W - 50 for s in states):
+            return True, "both realities completed with shared controls and game movement physics"
+    return False, "physics simulation timed out"
 
 def build(day, attempt=0):
-    rng = random.Random(f'{day.isoformat()}:{attempt}:mirror-verse-v3')
-    portal_x = rng.randint(390, 455)
-    portal_to = rng.randint(640, 710)
-    # A safe landing runway follows the portal; hazard stations are spaced so a
-    # full jump arc can finish before the next shared jump is requested.
-    stations = [250, rng.randint(850, 900), rng.randint(1130, 1190), rng.randint(1480, 1540)]
-    obstacle_kinds = [rng.choice(['spike', 'saw', 'bounce']), rng.choice(['saw', 'laser', 'spike']), rng.choice(['spike', 'laser', 'bounce']), rng.choice(['saw', 'spike', 'laser'])]
-    namesuffix = rng.choice(['', ' // Twin Realities', ' // After Hours', ' // Rift Edition'])
+    rng = random.Random(f"{day.isoformat()}:{attempt}:mirror-verse-v4")
+    gap_starts = [510, 930, 1370]
+    gap_widths = [rng.randint(52, 62), rng.randint(56, 68), rng.randint(50, 64)]
+    gaps = [{"x": x, "w": width} for x, width in zip(gap_starts, gap_widths)]
+    stations = [250, 740, 1160, 1600]
     worlds = []
     for world_index in range(2):
-        jitter = lambda: rng.randint(-4, 4) if world_index else 0
-        spikes, saws, lasers, pads = [], [], [], []
-        for station, kind in zip(stations, obstacle_kinds):
-            x = station + jitter()
-            if kind == 'bounce':
-                pads.append({'x': x, 'y': GROUND_Y - 10, 'w': 48, 'h': 10, 'boost': -820.0})
-            elif kind == 'spike':
-                width = rng.randint(34, 42)
-                spikes.append({'x': x, 'y': GROUND_Y - 22, 'w': width, 'h': 22})
-            elif kind == 'saw':
-                saws.append({'x': x, 'y': GROUND_Y - 25, 'w': 30, 'h': 25,
-                             'axis': 'x', 'range': rng.randint(6, 13),
-                             'speed': round(rng.uniform(0.75, 1.35), 3),
-                             'phase': round(rng.uniform(0, 6.0), 3),
-                             'direction': rng.choice([-1, 1])})
-            else:
-                lasers.append({'x': x, 'y': GROUND_Y - 28, 'w': 28, 'h': 28,
-                               'period': round(rng.uniform(2.8, 4.0), 2),
-                               'activeFor': round(rng.uniform(1.0, 1.7), 2),
-                               'phase': round(rng.uniform(0, 3.0), 2)})
-        portal = {'x': portal_x + jitter(), 'y': GROUND_Y - 62, 'w': 38, 'h': 62,
-                  'toX': portal_to + jitter(), 'toY': GROUND_Y - PH,
-                  'color': '#a56bff' if world_index == 0 else '#35d8ff'}
-        worlds.append({'spawn': {'x': 40, 'y': GROUND_Y - PH},
-                       'platforms': [[0, GROUND_Y, WORLD_W, 50]],
-                       'spikes': spikes, 'portals': [portal], 'bouncePads': pads,
-                       'movingHazards': saws, 'laserGates': lasers,
-                       'exit': {'x': WORLD_W - 50, 'y': GROUND_Y - 60, 'w': 34, 'h': 60}})
-    feature_names = ['PORTAL TRANSIT']
-    if any(w['movingHazards'] for w in worlds): feature_names.append('MOVING SAWS')
-    if any(w['laserGates'] for w in worlds): feature_names.append('PULSE LASERS')
-    if any(w['spikes'] for w in worlds): feature_names.append('SPIKE FIELDS')
-    if any(w['bouncePads'] for w in worlds): feature_names.append('SPRING PADS')
-    return {'id': f'DAILY-v3-{day.isoformat()}', 'name': rng.choice(NAMES) + namesuffix,
-            'targetTime': 22, 'worldW': WORLD_W, 'worldH': WORLD_H,
-            'isDaily': True, 'dailyDate': day.isoformat(), 'features': feature_names,
-            'p1': worlds[0], 'p2': worlds[1]}
+        platforms = []
+        cursor = 0
+        for gap in gaps:
+            if gap["x"] > cursor:
+                platforms.append([cursor, GROUND_Y, gap["x"] - cursor, 50])
+            cursor = gap["x"] + gap["w"]
+        platforms.append([cursor, GROUND_Y, WORLD_W - cursor, 50])
+        # High catwalks, fractured ceilings and suspended slabs add visual layers
+        # without silently changing the tested ground route.
+        upper = rng.choice([
+            [[330, 145, 190, 16], [820, 105, 220, 16], [1260, 150, 170, 16]],
+            [[220, 175, 120, 16], [620, 125, 240, 16], [1080, 95, 180, 16], [1510, 160, 150, 16]],
+            [[410, 110, 260, 16], [930, 165, 150, 16], [1350, 115, 250, 16]],
+            [[280, 135, 140, 16], [730, 160, 170, 16], [1130, 120, 230, 16], [1580, 145, 120, 16]]
+        ])
+        platforms.extend(upper)
+        spikes, saws, lasers = [], [], []
+        for station_index, x in enumerate(stations):
+            kind = rng.choice(["spike", "saw", "laser", "double-spike"])
+            # The threat type differs between realities, but its station is aligned
+            # so one deliberate jump input must protect both avatars.
+            if kind in ("spike", "double-spike"):
+                width = rng.randint(42, 54) if kind == "spike" else rng.randint(66, 78)
+                spikes.append({"x": x + rng.randint(-5, 5), "y": GROUND_Y - 22, "w": width, "h": 22})
+            if kind == "saw":
+                saws.append({"x": x + rng.randint(-5, 5), "y": GROUND_Y - 28,
+                             "w": 30, "h": 26, "axis": "x",
+                             "range": rng.randint(12, 20),
+                             "speed": round(rng.uniform(1.0, 1.7), 3),
+                             "phase": round(rng.uniform(0, 6.28), 3)})
+            if kind == "laser":
+                lasers.append({"x": x + rng.randint(-5, 5), "y": GROUND_Y - 30,
+                               "w": 28, "h": 30,
+                               "period": round(rng.uniform(2.2, 3.6), 2),
+                               "activeFor": round(rng.uniform(1.1, 1.8), 2),
+                               "phase": round(rng.uniform(0, 6.28), 3)})
+        worlds.append({
+            "spawn": {"x": 40, "y": GROUND_Y - PLAYER_H},
+            "platforms": platforms,
+            "spikes": spikes,
+            "portals": [],
+            "bouncePads": [],
+            "movingHazards": saws,
+            "laserGates": lasers,
+            "gaps": gaps,
+            "exit": {"x": WORLD_W - 50, "y": GROUND_Y - 60, "w": 34, "h": 60}
+        })
+    features = [rng.choice(THEMES), "FRACTURED FLOOR ×3", "SUSPENDED CATWALKS"]
+    if any(w["spikes"] for w in worlds): features.append("SPIKE TRAPS")
+    if any(w["movingHazards"] for w in worlds): features.append("PATROLLING SAWS")
+    if any(w["laserGates"] for w in worlds): features.append("PULSE GATES")
+    return {
+        "id": f"DAILY-v4-{day.isoformat()}",
+        "name": rng.choice(NAMES),
+        "targetTime": 28,
+        "worldW": WORLD_W,
+        "worldH": WORLD_H,
+        "isDaily": True,
+        "dailyDate": day.isoformat(),
+        "features": features,
+        "p1": worlds[0],
+        "p2": worlds[1]
+    }
 
 def fingerprint(level):
-    # Ignore date/name metadata: compare the actual playable geometry and mechanics.
-    playable = {key: value for key, value in level.items() if key not in ('id', 'name', 'dailyDate', 'targetTime')}
-    return hashlib.sha256(json.dumps(playable, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    playable = {k: v for k, v in level.items() if k not in ("id", "name", "dailyDate", "targetTime")}
+    return hashlib.sha256(json.dumps(playable, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 def main():
     day = dt.datetime.now(dt.timezone.utc).date()
     history = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
-    # Idempotent reruns on the same UTC day must not reroll a challenge.
     if OUTPUT.exists():
         current = json.loads(OUTPUT.read_text())
-        if current.get('date') == day.isoformat() and current.get('generatorVersion') == 3 and current.get('level') and current['level'].get('id') == f'DAILY-v3-{day.isoformat()}' and all('bouncePads' in current['level'][key] for key in ('p1', 'p2')):
-            ok, why = validate(current['level'])
+        if (current.get("date") == day.isoformat()
+                and current.get("generatorVersion") == 4
+                and current.get("level", {}).get("id") == f"DAILY-v4-{day.isoformat()}"):
+            ok, _ = simulate(current["level"])
             if ok:
-                print('Daily challenge already generated and validated:', current['level']['name'])
+                print("Daily challenge already generated and validated:", current["level"]["name"])
                 return
-    recent = {row['hash'] for row in history[-90:]}
-    for attempt in range(300):
+    recent = {row["hash"] for row in history[-90:]}
+    for attempt in range(500):
         level = build(day, attempt)
-        ok, why = validate(level)
-        if ok and fingerprint(level) not in recent:
-            payload = {'date': day.isoformat(), 'generatorVersion': 3, 'level': level,
-                       'validation': {'passed': True, 'method': 'two-world shared-input physics simulation', 'result': why}}
-            OUTPUT.write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')
-            history.append({'date': day.isoformat(), 'hash': fingerprint(level), 'name': level['name'], 'features': level['features']})
-            HISTORY.write_text(json.dumps(history[-365:], indent=2) + '\n', encoding='utf-8')
-            print('Generated and validated:', level['id'], level['name'], '|', ', '.join(level['features']))
+        ok, reason = simulate(level)
+        signature = fingerprint(level)
+        if ok and signature not in recent:
+            OUTPUT.write_text(json.dumps({
+                "date": day.isoformat(),
+                "generatorVersion": 4,
+                "level": level,
+                "validation": {
+                    "passed": True,
+                    "method": "240 Hz two-reality shared-input physics simulation",
+                    "result": reason
+                }
+            }, indent=2) + "\n", encoding="utf-8")
+            history.append({"date": day.isoformat(), "hash": signature,
+                            "name": level["name"], "features": level["features"]})
+            HISTORY.write_text(json.dumps(history[-365:], indent=2) + "\n", encoding="utf-8")
+            print("Generated and validated:", level["id"], level["name"], "|", ", ".join(level["features"]))
             return
-    raise RuntimeError('Could not create a unique beatable level after 300 attempts')
+    raise RuntimeError("Could not generate a unique beatable daily level after 500 attempts")
 
-if __name__ == '__main__': main()
+if __name__ == "__main__":
+    main()
