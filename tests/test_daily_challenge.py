@@ -24,10 +24,9 @@ class DailyChallengeTests(unittest.TestCase):
 
     def test_daily_level_contains_distinct_world_hazards(self):
         level = daily.build(dt.date(2026, 12, 13), 7)
-        self.assertNotEqual(
-            (len(level["p1"]["spikes"]), len(level["p1"]["movingHazards"]), len(level["p1"]["laserGates"])),
-            (len(level["p2"]["spikes"]), len(level["p2"]["movingHazards"]), len(level["p2"]["laserGates"]))
-        )
+        self.assertNotEqual(level["p1"]["spikes"], level["p2"]["spikes"])
+        self.assertNotEqual(level["p1"]["movingHazards"], level["p2"]["movingHazards"])
+        self.assertNotEqual(level["p1"]["laserGates"], level["p2"]["laserGates"])
 
 if __name__ == "__main__":
     unittest.main()
