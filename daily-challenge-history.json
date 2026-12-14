@@ -55,5 +55,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-14",
+    "hash": "dd0ca23fa6e29cfcab4f886f96397c05ab5fb4a5ee57f7c0d73fc4baa83befb1",
+    "name": "Voltage Graveyard",
+    "features": [
+      "RIFT CATHEDRAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
