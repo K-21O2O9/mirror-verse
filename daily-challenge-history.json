@@ -68,5 +68,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-15",
+    "hash": "2e45f75e2813806a3b64bd8116abcb9d2d5d6a6c8c44aed7e7bbc18a37eca373",
+    "name": "Riftglass Run",
+    "features": [
+      "OBSIDIAN RUINS",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
