@@ -81,5 +81,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-16",
+    "hash": "5d4fff946a23c4dacf09f2882904eb8c71b4f9ba27f8764f689afbf8d731113a",
+    "name": "Voltage Graveyard",
+    "features": [
+      "NEON FLOODPLAIN",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
