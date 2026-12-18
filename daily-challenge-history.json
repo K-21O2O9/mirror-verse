@@ -107,5 +107,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-18",
+    "hash": "8d94f3fe2e731fd6dd2f3cba93d9dc6d1e28f2993547b0163329ec06d938fa43",
+    "name": "Neon Catacombs",
+    "features": [
+      "OBSIDIAN RUINS",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
