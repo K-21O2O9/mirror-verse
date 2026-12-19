@@ -120,5 +120,17 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-19",
+    "hash": "7677d001082641db26df391cb4c4fd2614389a5d90f92f3e3e49d3bbcd52dbb7",
+    "name": "Afterimage Gauntlet",
+    "features": [
+      "RIFT CATHEDRAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS"
+    ]
   }
 ]
