@@ -132,5 +132,18 @@
       "SPIKE TRAPS",
       "PATROLLING SAWS"
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "hash": "3d3f3a78a9609dde6b2490af38b0d90eb0819994426921aa646bb234fe88e14e",
+    "name": "The Unforgiving Shortcut",
+    "features": [
+      "NEON FLOODPLAIN",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
