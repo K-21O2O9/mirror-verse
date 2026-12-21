@@ -145,5 +145,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-21",
+    "hash": "161a27cd73b21b8fa549d8480dc7db20836284e3ce01c1d638f52da55ef0473f",
+    "name": "The Last Safe Platform",
+    "features": [
+      "OBSIDIAN RUINS",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
