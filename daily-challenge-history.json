@@ -158,5 +158,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "hash": "07847c9281c64bb291057eb5f883e393f9b7d6462fc159e14338c041185e100e",
+    "name": "Redline Labyrinth",
+    "features": [
+      "OBSIDIAN RUINS",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
