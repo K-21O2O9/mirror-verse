@@ -171,5 +171,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "hash": "c0cbbfc3def7a08f151fef4dcbf640b428118d8c5d6297bb475b26988470bac0",
+    "name": "Hollow Skyline",
+    "features": [
+      "RIFT CATHEDRAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
