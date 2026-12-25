@@ -197,5 +197,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "hash": "a0bf0e2df515cd083f30939a7484de4d7788ebb36b9a8387710e896312100d47",
+    "name": "Afterimage Gauntlet",
+    "features": [
+      "NEON FLOODPLAIN",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
