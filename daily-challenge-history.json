@@ -210,5 +210,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "hash": "b614fa25f61e3321d5a37958b67ce83755e044b868d8d38baf4dc4471b845610",
+    "name": "One More Mistake",
+    "features": [
+      "VOID INDUSTRIAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
