@@ -223,5 +223,17 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-27",
+    "hash": "9f8be11257e45868da940d1963a1eed8faa0b13e01fd3ba5dd799f5439222409",
+    "name": "The Last Safe Platform",
+    "features": [
+      "BROKEN SKYWAY",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PULSE GATES"
+    ]
   }
 ]
