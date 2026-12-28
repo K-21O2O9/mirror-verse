@@ -235,5 +235,18 @@
       "SPIKE TRAPS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-28",
+    "hash": "71e21ea71a2be87c57bc64fd05d75a67746806f1b43972311327c4e7a0ef1566",
+    "name": "Abyssal Switchback",
+    "features": [
+      "NEON FLOODPLAIN",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
