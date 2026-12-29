@@ -248,5 +248,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "hash": "e3d680fc9d2544780535e28c1b33fd9964997e5e0f746452be4a79e798309ed3",
+    "name": "The Unforgiving Shortcut",
+    "features": [
+      "RIFT CATHEDRAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
