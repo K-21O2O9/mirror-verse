@@ -287,5 +287,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2027-01-01",
+    "hash": "86fa2ef9e5ee299143dca879bac2554dde03866a7d2a86b0e5e2d23f8fdf7e32",
+    "name": "No-Map Nightmare",
+    "features": [
+      "BROKEN SKYWAY",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
