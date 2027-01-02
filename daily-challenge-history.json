@@ -300,5 +300,18 @@
       "PATROLLING SAWS",
       "PULSE GATES"
     ]
+  },
+  {
+    "date": "2027-01-02",
+    "hash": "66df7be1caf2a352fe0d17f885ec287280e2043b287ed46c98daa5fea47c03c3",
+    "name": "Dead Air District",
+    "features": [
+      "RIFT CATHEDRAL",
+      "FRACTURED FLOOR \u00d73",
+      "SUSPENDED CATWALKS",
+      "SPIKE TRAPS",
+      "PATROLLING SAWS",
+      "PULSE GATES"
+    ]
   }
 ]
